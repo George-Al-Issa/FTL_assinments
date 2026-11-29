@@ -4,9 +4,7 @@ uvicorn==0.34.2
 psycopg[binary,pool]==3.2.9
 httpx[socks]==0.28.1
 rasterio==1.4.3
-joplip
-pandas
-numpy
-skikit-learn
+pandas==2.2.3
+joblib
+scikit-learn
 xgboost
-scipy
