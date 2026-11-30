@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script defer src="/assets/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type="module" src="/assets/admin.js"></script>
+<script type="module" src="/assets/drought.js"></script>
 <script type="module" src="/assets/workspace.js"></script>
 <script type="module" src="/assets/operations.js"></script>
 <script type="module" src="/assets/government.js"></script>
@@ -14,7 +15,7 @@
 <body>
 <header><strong>CroSafe</strong><span>Directorate dashboard</span><span class="session-user" id="session-user"></span><button type="button" id="logout">Sign out</button></header>
 <nav class="navigation" aria-label="Admin navigation">
-<a href="#targets" data-ar="حدود الإنتاج">Crop limits</a><a href="#exposure" data-ar="المخاطر الجوية">Climate exposure</a><a href="#analysis" data-ar="التحليل">Analysis</a><a href="#plantings">Planting map</a><a href="#catalog">GAEZ catalog</a>
+<a href="#targets" data-ar="حدود الإنتاج">Crop limits</a><a href="#exposure" data-ar="المخاطر الجوية">Climate exposure</a><a href="#analysis" data-ar="التحليل">Analysis</a><a href="#plantings">Planting map</a><a href="#drought" data-ar="توقعات الجفاف">Drought forecast</a><a href="#catalog">GAEZ catalog</a>
 <a href="#notifications">Notifications <span id="notice-count"></span></a><a href="#providers">API configuration</a>
 </nav>
 <main>
@@ -101,6 +102,29 @@
 <button type="button" id="more" hidden>Load more records</button>
 </section>
 </section>
+
+<section data-view="drought" hidden>
+<h1 data-ar="التنبؤ الوطني بالجفاف">National drought forecast</h1>
+<p>Preliminary three-month drought forecast using NASA POWER and CroSafe XGBoost.</p>
+
+<section class="panel">
+<div class="toolbar">
+<button type="button" id="drought-load">Load forecast</button>
+<button type="button" id="drought-refresh">Refresh forecast</button>
+</div>
+
+<p id="drought-status" role="status">Load the forecast to display national drought predictions.</p>
+<div id="drought-metrics" class="metrics"></div>
+
+<div id="drought-map" style="height: 520px; width: 100%;"
+     aria-label="National drought forecast map"></div>
+
+<div id="drought-legend">
+<p>Green: No Drought | Yellow: Moderate Drought | Orange: Severe Drought | Red: Extreme Drought</p>
+</div>
+</section>
+</section>
+
 <section data-view="catalog" hidden>
 <h1>GAEZ v5 catalog</h1>
 <p>Browse official FAO folders, download source objects, and inspect GeoTIFF values at a coordinate.</p>
