@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CroSafe | Admin dashboard</title>
-<link rel="stylesheet" href="/assets/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/assets/leaflet/leaflet.css">
 <link rel="stylesheet" href="/assets/style.css">
 <script defer src="/assets/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type="module" src="/assets/admin.js"></script>
-<script type="module" src="/assets/drought.js"></script>
+<script type="module" src="/assets/drought.js?v=2"></script>
 <script type="module" src="/assets/workspace.js"></script>
 <script type="module" src="/assets/operations.js"></script>
 <script type="module" src="/assets/government.js"></script>
@@ -33,6 +33,7 @@
 <p id="target-status" role="status"></p>
 <div class="table-scroll"><table><thead><tr><th data-ar="المحافظة">Governorate</th><th data-ar="المحصول">Crop</th><th data-ar="الموسم">Season</th><th data-ar="الحد بالطن">Cap (t)</th><th data-ar="الإنتاج المتوقع بالطن">Projected (t)</th><th data-ar="المتبقي بالطن">Remaining (t)</th><th data-ar="الإجراءات">Actions</th></tr></thead><tbody id="target-rows"></tbody></table></div>
 </section></section>
+
 <section data-view="exposure" hidden>
 <h1 data-ar="التعرّض للمخاطر الجوية">Climate exposure</h1>
 <p data-ar="افحص توقعات الطقس لأحدث زراعة مؤكدة في ما يصل إلى ٢٠ حقلاً. مساحة التعرّض تقدير استقصائي.">Screen the forecast for the latest confirmed planting on up to 20 fields. Exposed hectares are a screening estimate.</p>
@@ -47,7 +48,7 @@
 <section class="panel">
 <h2 data-ar="عتبات التنبيه">Alert thresholds</h2>
 <form id="policy-form"><div class="form-grid">
-<label><span data-ar="الحرارة (°م)">Heat (°C)</span><input type="number" name="heat_c" step="any" required></label>
+     <label><span data-ar="الحرارة (°م)">Heat (°C)</span><input type="number" name="heat_c" step="any" required></label>
 <label><span data-ar="الصقيع (°م)">Frost (°C)</span><input type="number" name="frost_c" step="any" required></label>
 <label><span data-ar="المطر الغزير (مم)">Heavy rain (mm)</span><input type="number" name="rain_mm" step="any" required></label>
 <label><span data-ar="أقصى هطول ليوم جاف (مم)">Dry-day maximum rain (mm)</span><input type="number" name="dry_mm" step="any" required></label>
@@ -56,6 +57,7 @@
 </div><button data-ar="احفظ العتبات">Save thresholds</button></form>
 <p id="policy-status" role="status"></p>
 </section></section>
+
 <section data-view="analysis" hidden>
 <h1>Planting analysis</h1><p>Explore reported plantings by crop and season.</p>
 <form id="analysis-filter" class="toolbar">
@@ -80,6 +82,7 @@
 <tbody id="national-rows"></tbody></table></div>
 </section>
 </section>
+
 <section data-view="plantings" hidden>
 <h1>Planting map</h1>
 <p>Track the crops and field locations reported by customers.</p>
@@ -124,8 +127,7 @@
 </div>
 </section>
 </section>
-
-<section data-view="catalog" hidden>
+     <section data-view="catalog" hidden>
 <h1>GAEZ v5 catalog</h1>
 <p>Browse official FAO folders, download source objects, and inspect GeoTIFF values at a coordinate.</p>
 <section class="panel">
@@ -148,6 +150,7 @@
 </div><button>Read source value</button></form>
 <p id="catalog-sample" role="status"></p>
 </section></section>
+
 <section data-view="notifications" hidden>
 <h1>Notifications</h1>
 <section class="panel"><h2>Send an in-app notification</h2>
@@ -160,6 +163,7 @@
 <button>Send notification</button>
 </form><p id="send-status" role="status"></p></section>
 </section>
+
 <section data-view="providers" hidden>
 <h1>API configuration</h1><p>Manage weather, GAEZ and World Bank access for this server.</p>
 <section class="panel">
@@ -186,3 +190,5 @@
 </main>
 </body>
 </html>
+     
+     
