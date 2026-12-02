@@ -16,7 +16,7 @@ from .drought_model import (
     predict_drought,
 )
 
-PROJECT_DIR = Path(file).resolve().parents[1]
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_DIR / "data" / "Nasa_power"
 REFERENCE_FILE = PROJECT_DIR / "CroSafe_Predictions.csv"
 
