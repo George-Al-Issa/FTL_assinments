@@ -16,14 +16,16 @@ from .drought_model import (
     predict_drought,
 )
 
-PROJECT_DIR = Path(__file__).resolve().parents[1]
+PROJECT_DIR = Path(file).resolve().parents[1]
 DATA_DIR = PROJECT_DIR / "data" / "Nasa_power"
 REFERENCE_FILE = PROJECT_DIR / "CroSafe_Predictions.csv"
 
 NASA_URL = "https://power.larc.nasa.gov/api/temporal/monthly/point"
+
 PARAMETERS = (
     "RH2M,T2M,WS2M,T2M_MAX,T2M_MIN,PRECTOTCORR_SUM"
 )
+
 CACHE_SECONDS = 6 * 60 * 60
 
 _cache = None
@@ -42,7 +44,12 @@ def _fetch_site(site, start_year, end_year, cutoff):
         "format": "JSON",
     }
 
-    response = httpx.get(NASA_URL, params=params, timeout=90)
+    response = httpx.get(
+        NASA_URL,
+        params=params,
+        timeout=90
+    )
+
     response.raise_for_status()
 
     parameters = response.json()["properties"]["parameter"]
@@ -57,12 +64,18 @@ def _fetch_site(site, start_year, end_year, cutoff):
             "MONTH_NUM": int(date_key[4:]),
             "LAT": float(site.LAT),
             "LON": float(site.LON),
-            "DATE": pd.to_datetime(date_key, format="%Y%m"),
+            "DATE": pd.to_datetime(
+                date_key,
+                format="%Y%m"
+            ),
         }
 
         for name, values in parameters.items():
             value = values.get(date_key, -999)
-            row[name] = None if value == -999 else float(value)
+
+            row[name] = (
+                None if value == -999 else float(value)
+            )
 
         rows.append(row)
 
@@ -80,6 +93,7 @@ def generate_national_forecast():
     historical = load_nasa_power_data(DATA_DIR)
 
     reference = pd.read_csv(REFERENCE_FILE)
+
     sites = (
         reference[["LAT", "LON"]]
         .drop_duplicates()
@@ -87,13 +101,18 @@ def generate_national_forecast():
     )
 
     if sites.empty:
-        raise ValueError("No reference locations found.")
+        raise ValueError(
+            "No reference locations found."
+        )
 
     historical = historical.merge(
-        sites, on=["LAT", "LON"], how="inner"
+        sites,
+        on=["LAT", "LON"],
+        how="inner"
     )
 
     start_year = int(historical["YEAR"].max()) + 1
+
     today = date.today()
     end_year = today.year
 
@@ -101,12 +120,18 @@ def generate_national_forecast():
     if today.month == 1:
         cutoff_date = date(today.year - 1, 12, 1)
     else:
-        cutoff_date = date(today.year, today.month - 1, 1)
+        cutoff_date = date(
+            today.year,
+            today.month - 1,
+            1
+        )
 
     cutoff = cutoff_date.strftime("%Y%m")
 
     if start_year > end_year:
-        raise ValueError("Historical data is already up to date.")
+        raise ValueError(
+            "Historical data is already up to date."
+        )
 
     rows = []
     errors = []
@@ -114,7 +139,11 @@ def generate_national_forecast():
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = {
             executor.submit(
-                _fetch_site, site, start_year, end_year, cutoff
+                _fetch_site,
+                site,
+                start_year,
+                end_year,
+                cutoff
             ): site
             for site in sites.itertuples(index=False)
         }
@@ -122,8 +151,10 @@ def generate_national_forecast():
         for future in as_completed(futures):
             try:
                 rows.extend(future.result())
+
             except Exception as error:
                 site = futures[future]
+
                 errors.append(
                     f"{site.LAT},{site.LON}: {error}"
                 )
@@ -137,15 +168,23 @@ def generate_national_forecast():
     recent = pd.DataFrame(rows)
 
     if recent.empty:
-        raise ValueError("NASA POWER returned no completed monthly data.")
-
-    if recent[["LAT", "LON"]].drop_duplicates().shape[0] != len(sites):
-        raise ValueError("NASA data did not cover every reference location.")
+        raise ValueError(
+            "NASA POWER returned no completed monthly data."
+        )
+        if (
+        recent[["LAT", "LON"]]
+        .drop_duplicates()
+        .shape[0] != len(sites)
+    ):
+        raise ValueError(
+            "NASA data did not cover every reference location."
+        )
 
     combined = pd.concat(
         [historical, recent],
         ignore_index=True
     )
+
     combined = (
         combined
         .sort_values(["LAT", "LON", "DATE"])
@@ -157,7 +196,11 @@ def generate_national_forecast():
     )
 
     bundle = load_drought_model()
-    prepared = prepare_nasa_features(combined, bundle=bundle)
+
+    prepared = prepare_nasa_features(
+        combined,
+        bundle=bundle
+    )
 
     latest = (
         prepared
@@ -167,11 +210,18 @@ def generate_national_forecast():
         .copy()
     )
 
-    if latest[["LAT", "LON"]].drop_duplicates().shape[0] != len(sites):
-        raise ValueError("Not all locations have valid model features.")
+    if (
+        latest[["LAT", "LON"]]
+        .drop_duplicates()
+        .shape[0] != len(sites)
+    ):
+        raise ValueError(
+            "Not all locations have valid model features."
+        )
 
     latest["PREDICTED_DROUGHT_CLASS"] = predict_drought(
-        latest, bundle=bundle
+        latest,
+        bundle=bundle
     )
 
     latest["FORECAST_DATE"] = (
@@ -191,16 +241,33 @@ def generate_national_forecast():
     return {
         "source": "NASA POWER + CroSafe XGBoost",
         "status": "preliminary",
-        "input_date": points["DATE"].max().strftime("%Y-%m-%d"),
-        "forecast_date": points["FORECAST_DATE"].max().strftime("%Y-%m-%d"),
+
+        "input_date": points["DATE"]
+        .max()
+        .strftime("%Y-%m-%d"),
+
+        "forecast_date": points["FORECAST_DATE"]
+        .max()
+        .strftime("%Y-%m-%d"),
+
         "locations_count": len(points),
+
         "macro_f1": float(bundle.get("macro_f1", 0)),
+
         "predictions": [
             {
                 "latitude": float(row.LAT),
+
                 "longitude": float(row.LON),
-                "input_date": row.DATE.strftime("%Y-%m-%d"),
-                "forecast_date": row.FORECAST_DATE.strftime("%Y-%m-%d"),
+
+                "input_date": row.DATE.strftime(
+                    "%Y-%m-%d"
+                ),
+
+                "forecast_date": row.FORECAST_DATE.strftime(
+                    "%Y-%m-%d"
+                ),
+
                 "drought_class": row.PREDICTED_DROUGHT_CLASS,
             }
             for row in points.itertuples(index=False)
@@ -208,8 +275,87 @@ def generate_national_forecast():
     }
 
 
+def generate_local_forecast():
+    """Generate predictions using locally stored NASA data."""
+
+    data = pd.read_csv(
+        PROJECT_DIR / "CroSafe_NASA_2026_Complete.csv"
+    )
+
+    data = data.replace(
+        -999,
+        float("nan")
+    )
+
+    data["DATE"] = pd.to_datetime(
+        data["DATE"]
+    )
+
+    bundle = load_drought_model()
+
+    prepared = prepare_nasa_features(
+        data,
+        bundle=bundle
+    )
+
+    latest = (
+        prepared
+        .sort_values("DATE")
+        .groupby(["LAT", "LON"])
+        .tail(1)
+        .copy()
+    )
+
+    latest["PREDICTED_DROUGHT_CLASS"] = predict_drought(
+        latest,
+        bundle=bundle
+    )
+
+    latest["FORECAST_DATE"] = (
+        latest["DATE"] + pd.DateOffset(months=3)
+    )
+
+    return {
+        "source": "Local NASA POWER + CroSafe XGBoost",
+
+        "status": "preliminary - local data",
+
+        "input_date": latest["DATE"]
+        .max()
+        .strftime("%Y-%m-%d"),
+
+        "forecast_date": latest["FORECAST_DATE"]
+        .max()
+        .strftime("%Y-%m-%d"),
+
+        "locations_count": len(latest),
+
+        "macro_f1": float(bundle.get("macro_f1", 0)),
+
+        "predictions": [
+            {
+                "latitude": float(row.LAT),
+
+                "longitude": float(row.LON),
+
+                "input_date": row.DATE.strftime(
+                    "%Y-%m-%d"
+                ),
+
+                "forecast_date": row.FORECAST_DATE.strftime(
+                    "%Y-%m-%d"
+                ),
+
+                "drought_class": row.PREDICTED_DROUGHT_CLASS,
+            }
+
+            for row in latest.itertuples(index=False)
+        ],
+    }
+
+
 def get_national_forecast(force_refresh=False):
-    """Return cached national predictions, refreshing every six hours."""
+    """Return cached predictions or generate a new forecast."""
 
     global _cache, _cache_time
 
@@ -221,7 +367,13 @@ def get_national_forecast(force_refresh=False):
         ):
             return _cache
 
-        result = generate_national_forecast()
+        if force_refresh:
+            result = generate_national_forecast()
+        else:
+            result = generate_local_forecast()
+
         _cache = result
         _cache_time = monotonic()
+
         return result
+        
