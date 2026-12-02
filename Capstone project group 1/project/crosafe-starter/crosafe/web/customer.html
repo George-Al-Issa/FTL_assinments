@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CroSafe | Customer dashboard</title>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=growth-stage">
 <link rel="stylesheet" href="/assets/leaflet/leaflet.css">
 <script defer src="/assets/leaflet/leaflet.js"></script>
-<script type="module" src="/assets/farm.js"></script>
-<script type="module" src="/assets/workspace.js"></script>
+<script type="module" src="/assets/farm.js?v=growth-stage"></script>
+<script type="module" src="/assets/workspace.js?v=field-pages"></script>
 </head>
 <body>
 <header><strong>CroSafe</strong><span>Customer dashboard</span><span class="session-user" id="session-user"></span><button type="button" id="logout">Sign out</button></header>
@@ -17,39 +17,126 @@
 <a href="#notifications"><span data-ar="الإشعارات">Notifications</span> <span id="notice-count"></span></a></nav>
 <main>
 <section data-view="fields">
-<h1 data-ar="خطّط لزراعة حقلك">Plan your field</h1>
-<p data-ar="احفظ موقع الحقل ومساحته ثم اطّلع على المحاصيل المتاحة والتنبيهات الجوية.">Save your field location and area to view crop options and weather alerts.</p>
+<h1 data-ar="حقولي">My fields</h1>
+<p id="field-list-status" role="status"></p>
+<ul id="field-list" class="field-list"></ul>
 <section class="panel">
 <h2 data-ar="إضافة حقل">Add a field</h2>
 <div id="farm-map" role="region" aria-label="Field location map"></div>
-<p data-ar="اضغط على الخريطة لتحديد الموقع أو أدخل الإحداثيات يدوياً.">Tap the map to drop a pin or enter coordinates below.</p>
+<p data-ar="اضغط على الخريطة لتحديد موقع الحقل أو استخدم موقع هاتفك وأنت في الحقل.">Tap your field on the map, or use your phone’s location while you’re there.</p>
+<button type="button" id="use-location" data-ar="استخدم موقعي">Use my location</button>
+<p id="pin-status" role="status"></p>
 <form id="farm-field"><div class="form-grid">
 <label><span data-ar="اسم الحقل">Field name</span><input name="name" required maxlength="80"></label>
-<label><span data-ar="المساحة بالهكتار">Area in hectares</span><input name="area_ha" required type="number" min=".001" max="100000" step="any"></label>
-<label><span data-ar="خط العرض">Latitude</span><input name="latitude" required type="number" min="-90" max="90" step="any"></label>
-<label><span data-ar="خط الطول">Longitude</span><input name="longitude" required type="number" min="-180" max="180" step="any"></label>
+<label><span data-ar="مساحة الحقل">Field size</span><input name="area" required type="number" min=".001" step="any"></label>
+<label><span data-ar="وحدة المساحة">Area unit</span><select name="unit"><option value="dunam" data-ar="دونم (١٠٠٠ م²)">Dunams (1,000 m²)</option><option value="hectare" data-ar="هكتار">Hectares</option></select></label>
 <label><span data-ar="مصدر المياه">Water supply</span><select name="irrigation"><option value="rainfed" data-ar="بعلي">Rain-fed</option><option value="irrigated" data-ar="مروي">Irrigated</option></select></label>
-</div><button data-ar="احفظ الحقل">Save field</button></form>
+</div>
+<details><summary data-ar="أدخل الإحداثيات يدوياً">Enter coordinates manually</summary>
+<div class="form-grid">
+<label><span data-ar="خط العرض">Latitude</span><input name="latitude" inputmode="decimal"></label>
+<label><span data-ar="خط الطول">Longitude</span><input name="longitude" inputmode="decimal"></label>
+</div></details>
+<button type="submit" data-ar="احفظ الحقل">Save field</button></form>
 <p id="farm-status" role="status"></p>
+</section></section>
+<section data-view="field" hidden>
+<div class="field-hero">
+<a href="#fields" data-ar="العودة إلى حقولي">Back to my fields</a>
+<h1 id="field-title" tabindex="-1">Field</h1>
+<p id="field-summary"></p>
+</div>
+<p id="field-status" role="status"></p>
+<div id="field-content" hidden>
+<section class="panel">
+<h2 data-ar="معلومات الحقل">Field details</h2>
+<a id="field-location" data-ar="عرض الموقع على الخريطة">View location on map</a>
+<h3 data-ar="الزراعات المسجلة">Recorded plantings</h3>
+<ul id="field-plantings"></ul>
 </section>
 <section class="panel">
-<h2 data-ar="تقرير الحقل">Field report</h2>
+<h2 data-ar="مستشار الحقل">Field advisor</h2>
+<form id="field-advisor">
+<p data-ar="اختر ما تحتاج مساعدة فيه. يمكنك وصف ما تراه، مثل اصفرار الأوراق أو جفاف التربة.">Choose what you need help with. You can describe what you see, such as yellow leaves or dry soil.</p>
+<label><span data-ar="الموضوع">Topic</span><select name="topic">
+<option value="schedule" data-ar="أعمال الحقل">Fieldwork schedule</option>
+<option value="fertilizer" data-ar="التسميد">Fertilizer</option>
+<option value="pests" data-ar="الآفات والأمراض">Pests and disease</option>
+<option value="water" data-ar="المياه والري">Water and irrigation</option>
+</select></label>
+<label><span data-ar="سؤالك أو ملاحظتك (اختياري)">Your question or observation (optional)</span><textarea name="question" maxlength="500" rows="2"></textarea></label>
+<p data-ar="عند تفعيل Gemini، يُرسل إليه سؤالك وملخص الحقل للمساعدة في ترتيب النصائح. تجنب كتابة الأسماء أو الإحداثيات أو التفاصيل الشخصية.">When Gemini is enabled, it receives your question and a field summary to help prioritize advice. Leave out names, coordinates and personal details.</p>
+<button type="submit" data-ar="اعرض النصائح">Get advice</button>
+</form>
+<p id="advisor-status" role="status"></p>
+<div id="advisor-result"></div>
+</section>
+<section class="panel">
+<h2 data-ar="تنبيهات الطقس">Weather alerts</h2>
+<button type="button" id="field-weather" data-ar="تحديث التنبيهات">Refresh alerts</button>
+<p id="weather-status" role="status"></p><ul id="weather-events"></ul>
+</section>
+<section class="panel">
+<h2 data-ar="جدول القمح">Wheat schedule</h2>
+<p data-ar="أدخل تاريخ زراعة القمح لعرض مواعيد العمل والتسميد ومراقبة الآفات.">Use your wheat sowing date to see when to check the crop, plan fertilizer and look for pests.</p>
+<div id="growth-stage" class="growth-stage" hidden>
+<span data-ar="مرحلة نمو القمح التقديرية">Estimated wheat growth stage</span>
+<strong id="growth-title"></strong>
+<progress id="growth-progress" aria-labelledby="growth-title"></progress>
+<small id="growth-age"></small>
+</div>
 <form id="farm-report" class="toolbar">
-<label><span data-ar="قوام التربة">Soil texture</span>
+<label><span data-ar="تاريخ زراعة القمح">Wheat sowing date</span><input name="day" type="date" min="0002-01-01" max="9998-12-31" required></label>
+<label><span data-ar="نوع التربة (اختياري)">Soil type (optional)</span>
 <select name="soil">
 <option value="" data-ar="غير معروف">Unknown</option>
 <option value="sand" data-ar="رملية">Sandy</option>
-<option value="loam" data-ar="مزيجية">Loamy</option>
+<option value="loam" data-ar="مزيجية">Mixed (loam)</option>
 <option value="clay" data-ar="طينية">Clayey</option>
 </select></label>
-<label><span data-ar="الحقل">Field</span><select name="field" required></select></label>
-<label><span data-ar="تاريخ الزراعة">Planting date</span><input name="day" type="date" required></label>
-<button data-ar="اعرض التوصيات">Get recommendations</button>
-<button type="button" id="field-weather" data-ar="تنبيهات الطقس">Weather alerts</button>
+<button data-ar="عرض الجدول">Show schedule</button>
 </form>
 <p id="report-status" role="status"></p><div id="crop-options" class="crop-options"></div>
-<p id="weather-status" role="status"></p><ul id="weather-events"></ul>
-</section></section>
+</section>
+<section class="panel">
+<h2 data-ar="دليل التسميد ومكافحة الآفات">Fertilizer and pest control</h2>
+<h3 data-ar="التسميد">Fertilizer</h3>
+<p data-ar="قبل الزراعة، خذ عينات من أماكن مختلفة من الحقل لتحليل التربة. اعرض النتائج والمحصول السابق على المرشد الزراعي لتحديد نوع السماد وكميته وموعد إضافته. سجل ما تضيفه وتاريخه.">Before sowing, collect soil samples from several spots for testing. Share the results and your previous crop with a local adviser to choose the fertilizer, amount and timing. Record what you apply and when.</p>
+<h3 data-ar="مكافحة الآفات">Pest control</h3>
+<p id="crop-scouting"></p>
+<p data-ar="تفقد عدة أماكن في الحقل بانتظام. صوّر النباتات المتضررة وسجل عددها وأماكنها. اطلب من المرشد الزراعي تحديد السبب والتحقق من الحاجة إلى المكافحة. ابدأ بالوسائل غير الكيميائية المناسبة. إذا أوصى المرشد بمبيد، استخدم منتجاً معتمداً للمحصول والآفة واتبع تعليمات الملصق.">Walk several parts of the field regularly. Photograph damage and note how many plants are affected and where. Ask a local adviser to identify the cause and check if treatment is needed. Start with suitable non-chemical controls. If a pesticide is recommended, use an approved product for that crop and pest and follow the label.</p>
+<p><a href="https://www.fao.org/pest-and-pesticide-management/ipm/integrated-pest-management/en" data-ar="الفاو · المكافحة المتكاملة للآفات">FAO · Integrated pest management</a></p>
+</section>
+<details class="panel irrigation-panel">
+<summary data-ar="جدول ري القمح اليومي">Daily wheat irrigation schedule</summary>
+<p data-ar="يستخدم الجدول تاريخ زراعة القمح أعلاه لتقدير مرحلة النمو. تحقق من حالة المحصول والتربة قبل الري، خصوصاً إذا تجمدت التربة أو نضجت السنابل.">The schedule estimates crop growth from the wheat sowing date above. Check the crop and soil before watering, especially if the soil is frozen or the heads are mature.</p>
+<p data-ar="لجدولة الري، أدخل عجز الماء في التربة صباح اليوم والحد الذي تبدأ عنده الري. احصل على القيمتين من قياس رطوبة التربة أو من المرشد الزراعي. أدخل تدفق المضخة عند الحقل لحساب ساعات التشغيل.">For a daily plan, enter how much water the soil was short this morning and the deficit at which you start watering. Use your soil readings or ask your adviser for these values. Enter the pump flow measured at the field to get run times.</p>
+<form id="water-form" class="toolbar">
+<label><span data-ar="طريقة الري">Irrigation method</span><select name="method">
+<option value="" data-ar="بعلي أو غير محدد">Rain-fed or unspecified</option>
+<option value="surface" data-ar="سطحي">Surface</option><option value="sprinkler" data-ar="رش">Sprinkler</option>
+<option value="drip" data-ar="تنقيط">Drip</option></select></label>
+<label><span data-ar="عجز الماء في التربة صباح اليوم (مم)">This morning’s soil water deficit (mm)</span>
+<input type="number" name="depletion" min="0" step="any"></label>
+<label><span data-ar="عجز الماء الذي تبدأ عنده الري (مم)">Soil water deficit that starts irrigation (mm)</span>
+<input type="number" name="trigger" min="0.01" step="any"></label>
+<label><span data-ar="تدفق المياه عند الحقل (م³/ساعة)">Water flow at the field (m³/hour)</span>
+<input type="number" name="flow_m3_h" min="0.001" step="any"></label>
+<details><summary data-ar="قياسات إضافية (اختيارية)">Optional measurements</summary>
+<div class="form-grid">
+<label><span data-ar="كمية الري المقاسة لفترة مسجلة (م³، اختياري)">Metered irrigation for a recorded period (m³, optional)</span>
+<input type="number" name="delivered" min="0" step="any"></label>
+<label><span data-ar="مياه الري المحتجزة في منطقة الجذور للفترة نفسها بعد استبعاد المطر (م³، اختياري)">Irrigation retained in the root zone for that period, excluding rain (m³, optional)</span>
+<input type="number" name="retained" min="0" step="any"></label>
+</div></details>
+<button data-ar="احسب جدول الري">Calculate irrigation plan</button></form>
+<div id="water-result" role="status"></div>
+<p><a href="https://www.fao.org/4/x0490e/x0490e0b.htm">FAO-56 · Kc</a> ·
+<a href="https://www.fao.org/4/x0490e/x0490e0e.htm">FAO-56 · root-zone water balance</a> ·
+<a href="https://www.fao.org/4/t7202e/t7202e08.htm">FAO · application efficiency</a> ·
+<a href="https://doi.org/10.1016/S0378-3774(98)00069-9">Zhang &amp; Oweis · Syrian wheat trials</a> ·
+<a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo · ERA5-Land</a></p>
+</details></div></section>
 <section data-view="plantings" hidden>
 <h1 data-ar="المحاصيل المؤكدة">Confirmed plantings</h1>
 <section class="panel">

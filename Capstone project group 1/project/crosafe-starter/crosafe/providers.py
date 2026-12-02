@@ -20,13 +20,18 @@ class WeatherProvider(Protocol):
 
 class FixtureWeather:
     source = "synthetic"
+    # Rounded Aleppo monthly normals for a seasonal demo, not a local forecast.
+    # https://worldweather.wmo.int/en/city.html?cityId=1261
+    highs = (10, 13, 17, 23, 29, 34, 36, 36, 33, 27, 17, 12)
+    lows = (2, 2, 5, 9, 14, 18, 21, 21, 17, 12, 6, 3)
 
     def forecast(self, field: FieldRecord) -> list[ForecastDay]:
         today = datetime.now(ZoneInfo("Asia/Damascus")).date()
+        days = [today + timedelta(days=index) for index in range(7)]
         return [
-            ForecastDay(day=today + timedelta(days=index), max_temperature_c=39 if index == 0 else 25,
-                        min_temperature_c=12, precipitation_mm=0)
-            for index in range(7)
+            ForecastDay(day=day, max_temperature_c=self.highs[day.month - 1],
+                        min_temperature_c=self.lows[day.month - 1], precipitation_mm=None)
+            for day in days
         ]
 
 

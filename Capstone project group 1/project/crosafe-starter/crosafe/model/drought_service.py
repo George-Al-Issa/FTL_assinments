@@ -171,7 +171,7 @@ def generate_national_forecast():
         raise ValueError(
             "NASA POWER returned no completed monthly data."
         )
-        if (
+    if (
         recent[["LAT", "LON"]]
         .drop_duplicates()
         .shape[0] != len(sites)

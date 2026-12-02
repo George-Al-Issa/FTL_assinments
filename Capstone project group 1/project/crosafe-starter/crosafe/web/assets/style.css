@@ -52,5 +52,30 @@ form > label { margin-top: .75rem; }
 .brand { font-weight: 750; margin-top: 0; color: #255c47; }
 progress { width: 100%; height: .65rem; display: block; accent-color: #327454; margin-top: .3rem; }
 #farm-map { min-height: 18rem; border: 1px solid #cbd8ce; border-radius: .8rem; background: #e9efe8; }
+.field-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+.field-list li { padding: .8rem 1rem; border: 1px solid #cbd8ce; border-radius: .8rem; background: white; }
+.field-list a { display: block; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.field-list p { margin-block: .35rem 0; }
+#field-title { margin-block-start: .5rem; overflow-wrap: anywhere; }
+.field-hero { padding: clamp(1.25rem, 4vw, 2.5rem); background: linear-gradient(115deg, #12372c, #27604b); color: #fff; border-radius: 1.15rem; }
+.field-hero a { color: #d3eadc; text-underline-offset: .25em; }
+.field-hero p { color: #e0efe5; margin-block: .6rem 0; }
+.field-hero p:empty { display: none; }
+.growth-stage { display: grid; gap: .45rem; max-width: 40rem; margin-block: 1rem; padding: 1rem; border-radius: .75rem; background: #e9f2e7; }
+.growth-stage strong { font-size: 1.2rem; }
+.growth-stage progress { width: 100%; }
+.crop-stage { border-inline-start: .2rem solid #cbd8ce; padding: .6rem .9rem; margin-block: .8rem; }
+.crop-stage h4, .crop-stage p { margin-block: .35rem; }
+.crop-stage-active { background: #eef6eb; border-inline-start-color: #34704e; border-radius: .45rem; }
+.irrigation-panel > summary { font-size: 1.2rem; }
+.irrigation-next { padding: .65rem .85rem; border-radius: .6rem; color: #183e33; background: #e5f1e8; font-weight: 700; }
+.irrigation-action { display: inline-block; padding: .25rem .55rem; border-radius: .45rem; background: #edf2ed; }
+.irrigation-irrigate { background: #dceffa; color: #173a53; }
+.irrigation-capacity, .irrigation-check { background: #f9edda; color: #573b16; }
+#field-plantings li { margin-block: .5rem; }
+#field-plantings button { padding: .3rem .6rem; }
+[data-view="field"] summary, #farm-field summary { cursor: pointer; font-weight: 650; }
+#farm-field details { margin-block-start: 1rem; }
 .crop-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 16rem),1fr)); gap: .75rem; }
+.crop-options > .panel:first-child { grid-column: 1 / -1; }
 [dir="rtl"] th, [dir="rtl"] td { text-align: right; }

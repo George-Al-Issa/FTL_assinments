@@ -1,0 +1,196 @@
+{
+  "sources": {
+    "unece-nitrogen": {
+      "citation": "UNECE, Guidance for preventing and abating nitrogen pollution, field measure 3",
+      "url": "https://unece.org/sites/default/files/2021-08/ECE_EB.AIR_149-2104922E_0.pdf#page=36",
+      "pdf": "https://unece.org/sites/default/files/2021-08/ECE_EB.AIR_149-2104922E_0.pdf",
+      "scope": [
+        "General nutrient-loss prevention guidance. Confirm application timing against local weather and crop needs.",
+        "إرشادات عامة للحد من فقد المغذيات. تحقق من توقيت الإضافة حسب الطقس المحلي واحتياجات المحصول."
+      ]
+    },
+    "oweis-1999": {
+      "citation": "Oweis, Pala & Ryan (1999)",
+      "url": "https://doi.org/10.1016/S1161-0301(99)00036-2",
+      "pdf": "https://citeseerx.ist.psu.edu/document?doi=f3ec9eafc8c48bdd9d09741ff17a8e81c6750953&repid=rep1&type=pdf",
+      "scope": [
+        "Four seasons on deep clay in northern Syria, using durum wheat.",
+        "أربع سنوات زراعية للقمح القاسي في تربة طينية عميقة في شمال سوريا."
+      ]
+    },
+    "zhang-oweis-1999": {
+      "citation": "Zhang & Oweis (1999)",
+      "url": "https://doi.org/10.1016/S0378-3774(98)00069-9",
+      "scope": [
+        "Ten seasons of northern Syria trials with bread and durum wheat.",
+        "عشرة مواسم من تجارب القمح الطري والقاسي في شمال سوريا."
+      ]
+    },
+    "pala-2007": {
+      "citation": "Pala et al. (2007)",
+      "url": "https://doi.org/10.1016/j.agwat.2007.07.001",
+      "scope": [
+        "Seven durum wheat rotations compared in northern Syria from 1986 to 1998.",
+        "مقارنة سبع دورات للقمح القاسي في شمال سوريا بين عامي 1986 و1998."
+      ]
+    },
+    "fao-soil-water": {
+      "citation": "FAO, Soil texture and available water, table 2.7",
+      "url": "https://www.fao.org/4/ar875e/ar875e.pdf#page=46",
+      "pdf": "https://www.fao.org/4/ar875e/ar875e.pdf",
+      "scope": [
+        "General soil-water reference values. Field measurements are needed to set irrigation amounts.",
+        "قيم مرجعية عامة لمياه التربة. يتطلب تحديد كميات الري قياسات حقلية."
+      ]
+    },
+    "icarda-2012": {
+      "citation": "Oweis & Hachum (2012), Supplemental Irrigation",
+      "url": "https://repo.mel.cgiar.org/items/1c084cdc-48aa-4e90-8a68-9ce8bb0b84cc",
+      "pdf": "https://mel.cgiar.org/reporting/download/hash/bbYlH8cY",
+      "scope": [
+        "ICARDA guidance for rain-fed farming with access to supplemental irrigation.",
+        "دليل إيكاردا للزراعة المطرية التي يتوفر فيها الري التكميلي."
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "nitrogen-loss",
+      "source": "unece-nitrogen",
+      "finding": [
+        "Heavy rain after nitrogen application can increase runoff and leaching losses.",
+        "يمكن أن تزيد الأمطار الغزيرة بعد إضافة الآزوت من فقده بالجريان السطحي والرشح."
+      ],
+      "action": [
+        "Check the forecast before applying nitrogen. If heavy rain is expected, review timing with local extension staff.",
+        "تحقق من التوقعات قبل إضافة الآزوت. إذا كانت الأمطار الغزيرة متوقعة فراجع توقيت الإضافة مع الإرشاد الزراعي."
+      ]
+    },
+    {
+      "id": "sowing",
+      "source": "oweis-1999",
+      "finding": [
+        "Late sowing reduced yield and the response to water and nitrogen in the trial.",
+        "خفضت الزراعة المتأخرة الغلة والاستجابة للمياه والآزوت في التجربة."
+      ],
+      "action": [
+        "Check the local sowing window for your variety and verify seedbed moisture before planting.",
+        "تحقق من فترة الزراعة المحلية لصنفك ومن رطوبة مهد البذور قبل الزراعة."
+      ]
+    },
+    {
+      "id": "nitrogen",
+      "source": "oweis-1999",
+      "finding": [
+        "The nitrogen response varied with season and water supply.",
+        "اختلفت الاستجابة للآزوت باختلاف الموسم والإمداد بالمياه."
+      ],
+      "action": [
+        "Use a soil test and expected water supply to review nitrogen needs with local extension staff before choosing a rate.",
+        "استخدم تحليل التربة والإمداد المتوقع بالمياه لمراجعة احتياجات الآزوت مع الإرشاد الزراعي قبل تحديد الكمية."
+      ]
+    },
+    {
+      "id": "rotation",
+      "source": "pala-2007",
+      "finding": [
+        "Water-use outcomes differed across preceding crops and rainfall conditions.",
+        "اختلفت كفاءة استخدام المياه حسب المحصول السابق وظروف الهطول."
+      ],
+      "action": [
+        "Record the preceding crop and discuss a locally suitable legume rotation. Check residual soil moisture and nitrogen before planting wheat.",
+        "سجل المحصول السابق وناقش دورة بقولية مناسبة محلياً. افحص رطوبة التربة والآزوت المتبقيين قبل زراعة القمح."
+      ]
+    },
+    {
+      "id": "irrigation",
+      "source": "zhang-oweis-1999",
+      "when": {
+        "irrigation": "irrigated"
+      },
+      "finding": [
+        "Stem elongation through booting was especially sensitive to water stress in the trials.",
+        "كانت الفترة من استطالة الساق إلى طور الانتفاخ شديدة الحساسية للإجهاد المائي في التجارب."
+      ],
+      "action": [
+        "Prioritize root-zone moisture checks during stem elongation through booting. Use observed moisture and expected rainfall to decide whether supplemental water is needed.",
+        "أعط الأولوية لفحص رطوبة منطقة الجذور من استطالة الساق إلى طور الانتفاخ. استخدم الرطوبة المقاسة والأمطار المتوقعة لتحديد الحاجة إلى الري التكميلي."
+      ]
+    },
+    {
+      "id": "rainfed",
+      "source": "icarda-2012",
+      "when": {
+        "irrigation": "rainfed"
+      },
+      "finding": [
+        "Rain-fed production depends on how rainfall and stored soil moisture meet crop needs.",
+        "تعتمد الزراعة المطرية على مدى تلبية الأمطار والمياه المخزنة في التربة لاحتياجات المحصول."
+      ],
+      "action": [
+        "Check seedbed moisture at sowing and monitor stored moisture as the crop develops.",
+        "تحقق من رطوبة مهد البذور عند الزراعة وراقب رطوبة التربة المخزنة أثناء نمو المحصول."
+      ]
+    },
+    {
+      "id": "soil-sand",
+      "source": "fao-soil-water",
+      "when": {
+        "soil": "sand"
+      },
+      "finding": [
+        "Sandy soils typically store less plant-available water than loam or clay.",
+        "تحتفظ التربة الرملية عادةً بكمية أقل من المياه المتاحة للنبات مقارنة بالتربة المزيجية أو الطينية."
+      ],
+      "action": [
+        "Check root-zone moisture frequently during dry periods and verify field water-holding capacity before sizing an irrigation.",
+        "افحص رطوبة منطقة الجذور بانتظام خلال فترات الجفاف وتحقق من سعة تخزين المياه في الحقل قبل تحديد كمية الري."
+      ]
+    },
+    {
+      "id": "soil-loam",
+      "source": "fao-soil-water",
+      "when": {
+        "soil": "loam"
+      },
+      "finding": [
+        "Loams have an intermediate reference range for plant-available water.",
+        "للتربة المزيجية نطاق مرجعي متوسط للمياه المتاحة للنبات."
+      ],
+      "action": [
+        "Measure root-zone moisture and assess drainage before setting an irrigation schedule.",
+        "قس رطوبة منطقة الجذور وقيّم التصريف قبل تحديد جدول الري."
+      ]
+    },
+    {
+      "id": "soil-clay",
+      "source": "fao-soil-water",
+      "when": {
+        "soil": "clay"
+      },
+      "finding": [
+        "Clay soils can store substantial water, but some is held below the level roots can extract.",
+        "يمكن للتربة الطينية الاحتفاظ بكميات كبيرة من المياه لكن بعض هذه المياه لا تستطيع الجذور امتصاصها."
+      ],
+      "action": [
+        "Check drainage and moisture below the surface before scheduling irrigation on clay. Avoid tillage or machinery traffic when clay soil is wet and easily compacted.",
+        "افحص التصريف والرطوبة تحت السطح قبل جدولة الري في التربة الطينية. تجنب الحراثة أو مرور الآليات عندما تكون التربة الطينية رطبة وقابلة للانضغاط."
+      ]
+    },
+    {
+      "id": "soil-unknown",
+      "source": "fao-soil-water",
+      "when": {
+        "soil": ""
+      },
+      "finding": [
+        "Soil texture influences the water available to roots.",
+        "يؤثر قوام التربة في المياه المتاحة للجذور."
+      ],
+      "action": [
+        "Confirm soil texture and drainage in the field and request a soil test.",
+        "تحقق من قوام التربة وتصريفها في الحقل واطلب تحليل التربة."
+      ]
+    }
+  ]
+}
