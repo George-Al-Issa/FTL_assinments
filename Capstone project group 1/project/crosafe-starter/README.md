@@ -125,3 +125,10 @@ No payments are configured.
 Boundary data is the geoBoundaries gbOpen Syria ADM1 simplified export,
 pinned at commit 9469f09, with Arabic display labels added by CroSafe.
 See [boundary source and license](data/regions/README.md).
+## Field advisor
+
+Customers can open a saved field and choose a topic under **Field advisor**. The authenticated endpoint is `POST /v1/planning/fields/{field_id}/advisor`. It accepts a `topic` of `schedule`, `fertilizer`, `pests`, or `water` and an optional `question` up to 500 characters.
+
+CroSafe builds the answer from recorded planting dates, the field's region, area and water supply, available GAEZ soil map context, live Open-Meteo alerts when enabled, the example wheat calendar, and source-linked agronomy guidance. A soil map cannot supply a field soil test. Crop stage, recent farm inputs, pest identification and root-zone moisture still need field observations or measurements. Synthetic weather is excluded from advice.
+
+Add `GEMINI_API_KEY` to the server's `.env` and run `docker compose up -d --build --no-deps api` to enable Gemini. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. The advisor sends the submitted question and limited field context without the account name, field name, field ID or coordinates. Gemini ranks allowed guidance IDs. The server validates selections and returns its own source-linked guidance. Without a key, or if Gemini fails, the page labels the answer as CroSafe guidance.

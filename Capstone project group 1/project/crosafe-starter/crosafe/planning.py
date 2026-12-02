@@ -1,10 +1,12 @@
 """Owner-scoped field planning and transactional regional production limits."""
 from datetime import date, datetime, timezone
 from decimal import Decimal
+import json
+from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -12,12 +14,18 @@ from typing import Annotated
 from rasterio.errors import RasterioError
 
 from .accounts import Account, admin, customer
+from .advisor import AdvisorInput, prioritize
 from .agronomy import CROPS, DemoYieldModel, forecast_events
 from .contracts import FieldRecord
 from .operations import get_settings, weather_for
 from .providers import WeatherUnavailable
+from .water import budget
+from .wheat_calendar import SEASON_DAYS, wheat_calendar, wheat_growth
+from zoneinfo import ZoneInfo
+import httpx
 
 router = APIRouter(prefix="/v1/planning", tags=["planning"])
+WHEAT_EVIDENCE = json.loads(Path(__file__).with_name("wheat_evidence.json").read_text(encoding="utf-8"))
 FIELDS = """id, name, region, area_ha, irrigation,
             ST_X(location) AS longitude, ST_Y(location) AS latitude"""
 TOTAL = """SELECT coalesce(sum(p.projected_tonnes), 0) FROM plantings p
@@ -94,7 +102,7 @@ def catalog(request: Request):
     with request.app.state.pool.connection() as connection:
         rows = connection.execute("SELECT id, name, name_ar FROM planning_regions ORDER BY name").fetchall()
     return {"regions": [dict(zip(("id", "en", "ar"), row)) for row in rows],
-            "crops": {code: {key: item[key] for key in ("en", "ar")} for code, item in CROPS.items()}}
+            "crops": {code: {key: item[key] for key in ("en", "ar", "info")} for code, item in CROPS.items()}}
 
 
 def owned_field(cursor, owner, field_id):
@@ -134,6 +142,18 @@ def save_field(data: FarmInput, request: Request, account: Account = Depends(cus
         return row
 
 
+@router.get("/fields/{field_id}")
+def field_detail(field_id: UUID, request: Request, account: Account = Depends(customer)):
+    with request.app.state.pool.connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        field = owned_field(cursor, account.username, field_id)
+        plantings = cursor.execute(
+            """SELECT id, crop, planted_on, projected_tonnes FROM plantings
+               WHERE farm_field = %s AND customer = %s ORDER BY planted_on DESC, created_at DESC, id""",
+            (field_id, account.username),
+        ).fetchall()
+    return {**field, "plantings": plantings}
+
+
 def targets(cursor, region, day):
     return {row["crop"]: row for row in cursor.execute(
         f"SELECT t.crop, t.tonnes, ({TOTAL}) AS projected FROM crop_targets t "
@@ -154,26 +174,46 @@ def layer_context(request, field, layer_id):
 
 
 @router.get("/fields/{field_id}/recommendations")
-def recommendations(field_id: UUID, day: date, request: Request, account: Account = Depends(customer)):
+def recommendations(field_id: UUID, day: date, request: Request, account: Account = Depends(customer),
+                    crop: Literal["wheat"] | None = None,
+                    soil: Literal["", "sand", "loam", "clay"] = ""):
     with request.app.state.pool.connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
         field = owned_field(cursor, account.username, field_id)
         limits = targets(cursor, field["region"], day)
     model = request.app.state.yield_model
     options, blocked = [], []
-    for crop, profile in CROPS.items():
-        projected = model.tonnes(crop, field)
-        limit = limits.get(crop)
+    profiles = CROPS if crop is None else {crop: CROPS[crop]}
+    for crop_code, profile in profiles.items():
+        projected = model.tonnes(crop_code, field)
+        limit = limits.get(crop_code)
         if limit and (limit["projected"] >= limit["tonnes"] or limit["projected"] + projected > limit["tonnes"]):
-            blocked.append(crop)
+            blocked.append(crop_code)
             continue
-        options.append({"crop": crop, "tonnes": float(projected), "info": profile["info"],
+        options.append({"crop": crop_code, "tonnes": float(projected), "info": profile["info"],
                         "check_days": profile["check_days"] if field["irrigation"] == "irrigated" else None,
-                        "suitability": layer_context(request, field, f"{crop}-{field['irrigation']}"),
+                        "suitability": layer_context(request, field, f"{crop_code}-{field['irrigation']}"),
                         "remaining_tonnes": float(limit["tonnes"] - limit["projected"]) if limit else None})
     # Availability of source context breaks ties in the fixed demo crop order.
     options.sort(key=lambda option: option["suitability"] is None)
-    return {"options": options[:3], "blocked": blocked, "source": model.source,
-            "soil": layer_context(request, field, "soil-type")}
+    result = {"options": options[:3], "blocked": blocked, "source": model.source,
+              "soil": layer_context(request, field, "soil-type")}
+    if crop == "wheat":
+        if day.year < 2 or day.year > 9998:
+            raise HTTPException(422, "Planting date is outside the supported calendar range.")
+        result["evidence"] = wheat_evidence(soil, field["irrigation"])
+        result["calendar"] = wheat_calendar(day, field["irrigation"])
+        result["growth_stage"] = wheat_growth(day, datetime.now(ZoneInfo("Asia/Damascus")).date())
+    return result
+
+
+def wheat_evidence(soil, irrigation):
+    conditions = {"soil": soil, "irrigation": irrigation}
+    sources = WHEAT_EVIDENCE["sources"]
+    return [
+        {**rule, "reference": sources[rule["source"]]}
+        for rule in WHEAT_EVIDENCE["rules"]
+        if all(conditions[key] == value for key, value in rule.get("when", {}).items())
+    ]
 
 
 @router.post("/confirm")
@@ -253,6 +293,83 @@ def weather_events(adapter, field, policy):
     return forecast_events(adapter.forecast(point), policy.model_dump())
 
 
+@router.post("/fields/{field_id}/advisor")
+def field_advisor(field_id: UUID, data: AdvisorInput, request: Request,
+                  account: Account = Depends(customer)):
+    day = datetime.now(ZoneInfo("Asia/Damascus")).date()
+    with request.app.state.pool.connection() as conn, conn.cursor(row_factory=dict_row) as cursor:
+        field = owned_field(cursor, account.username, field_id)
+        history = cursor.execute(
+            """SELECT crop, planted_on FROM plantings
+               WHERE farm_field = %s AND customer = %s AND planted_on <= %s
+               ORDER BY planted_on DESC, created_at DESC, id LIMIT 2""",
+            (field_id, account.username, day),
+        ).fetchall()
+    planting = history[0] if history else None
+    soil = layer_context(request, field, "soil-type")
+    adapter = weather_for(get_settings(request))
+    weather = {"status": "fixture" if adapter.source == "synthetic" else "unavailable", "events": []}
+    if adapter.source != "synthetic":
+        try:
+            weather = {"status": "live", "events": weather_events(adapter, field, get_policy(request))}
+        except WeatherUnavailable:
+            pass
+
+    actions = []
+    def add(id, action, citation, url, **details):
+        actions.append({"id": id, "action": action, "source": {"citation": citation, "url": url}, **details})
+
+    calendar_source = ("FAO-56 · Mediterranean winter wheat", "https://www.fao.org/4/x0490e/x0490e0b.htm")
+    window = None
+    if planting and planting["crop"] == "wheat" and 2 <= planting["planted_on"].year <= 9998:
+        calendar = wheat_calendar(planting["planted_on"], field["irrigation"])
+        window = next((w for w in calendar["windows"] if w["end"] >= day), None)
+    if window and data.topic != "water":
+        key = {"schedule": "fieldwork", "fertilizer": "fertilizer", "pests": "scouting"}[data.topic]
+        add("wheat-stage", window[key], *calendar_source, start=window["start"], end=window["end"],
+            scope=["Estimated wheat window. Check what the crop looks like today.",
+                   "فترة تقديرية للقمح. تحقق من مرحلة نمو المحصول الفعلية اليوم."])
+
+    if data.topic in {"schedule", "water"}:
+        for event in weather["events"]:
+            add(f"weather-{event['kind']}-{event['start']}", event["guidance"], "Open-Meteo forecast",
+                "https://open-meteo.com/en/docs", start=event["start"], end=event["end"])
+    if planting and planting["crop"] == "wheat":
+        rules = {"schedule": {"sowing", "rotation"}, "fertilizer": {"nitrogen", "nitrogen-loss"},
+                 "water": {"irrigation", "rainfed"}, "pests": set()}[data.topic]
+        for item in wheat_evidence("", field["irrigation"]):
+            if item["id"] in rules:
+                ref = item["reference"]
+                add(item["id"], item["action"], ref["citation"], ref["url"], scope=ref["scope"])
+
+    general = {
+        "schedule": (["Record what you planted and when. Note the crop stage you can see before scheduling fieldwork.",
+                      "سجل المحصول وتاريخ زراعته. دوّن مرحلة النمو التي تراها قبل جدولة العمل."],
+                     "FAO · Syria crop calendar", "https://www.fao.org/giews/countrybrief/country/SYR/pdf/SYR.pdf"),
+        "fertilizer": (["Bring a field soil test, the previous crop and recent fertilizer or manure applications to a local adviser to work out what to apply.",
+                        "اعرض تحليل تربة الحقل والمحصول السابق والإضافات الأخيرة من السماد على المرشد الزراعي لتحديد احتياجات التسميد."],
+                       "University of Minnesota Extension · Soil tests", "https://extension.umn.edu/natural-resources/conservation/agricultural-soil-and-water/can-soil-health-tests-determine-fertilizer-needs"),
+        "pests": (["Walk several parts of the field. Photograph symptoms and count affected plants. Confirm the cause and local treatment threshold before deciding on control.",
+                   "تفقد عدة أماكن في الحقل. صوّر الأعراض وعدّ النباتات المتضررة. تحقق من السبب وعتبة المكافحة المحلية قبل اتخاذ القرار."],
+                  "FAO · Integrated pest management", "https://www.fao.org/pest-and-pesticide-management/ipm/integrated-pest-management/en"),
+        "water": (["Check moisture where the crop roots are and note recent rain. For wheat, use the field’s water estimate when live weather is available.",
+                   "افحص الرطوبة في منطقة جذور المحصول وسجل الأمطار الأخيرة. للقمح، استخدم تقدير مياه الحقل عند توفر الطقس المباشر."],
+                  "FAO-56 · Soil water balance", "https://www.fao.org/4/x0490e/x0490e0e.htm"),
+    }
+    add("field-observations", *general[data.topic])
+    if data.topic == "pests" and planting and planting["crop"] in CROPS:
+        add("crop-scouting", CROPS[planting["crop"]]["info"], general["pests"][1], general["pests"][2])
+
+    context = {
+        "date": day, "region": field["region"], "area_ha": field["area_ha"],
+        "water_supply": field["irrigation"], "recorded_plantings": history,
+        "soil_map_context": soil, "weather": weather,
+        "estimated_wheat_window": {k: window[k] for k in ("title", "start", "end")} if window else None,
+    }
+    engine, selected = prioritize(data.question, data.topic, context, actions)
+    return {"engine": engine, "actions": selected, "context": context}
+
+
 @router.get("/fields/{field_id}/weather")
 def field_weather(field_id: UUID, request: Request, account: Account = Depends(customer)):
     with request.app.state.pool.connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
@@ -262,6 +379,46 @@ def field_weather(field_id: UUID, request: Request, account: Account = Depends(c
         return {"source": adapter.source, "events": weather_events(adapter, field, get_policy(request))}
     except WeatherUnavailable as error:
         raise HTTPException(503, "Forecast unavailable") from error
+
+
+@router.get("/fields/{field_id}/water-budget")
+def field_water_budget(field_id: UUID, request: Request,
+                       stage: Literal["initial_unfrozen", "initial_frozen", "mid", "dry_harvest"] | None = None,
+                       method: Literal["surface", "sprinkler", "drip"] | None = None,
+                       depletion: Annotated[float | None, Query(ge=0, allow_inf_nan=False)] = None,
+                       trigger: Annotated[float | None, Query(gt=0, allow_inf_nan=False)] = None,
+                       flow_m3_h: Annotated[float | None, Query(ge=0.001, allow_inf_nan=False)] = None,
+                       planting_date: date | None = None,
+                       account: Account = Depends(customer)):
+    with request.app.state.pool.connection() as conn, conn.cursor(row_factory=dict_row) as cursor:
+        field = owned_field(cursor, account.username, field_id)
+        if stage is None and planting_date is None:
+            planting = cursor.execute(
+                """SELECT crop, planted_on FROM plantings WHERE farm_field = %s AND customer = %s
+                   ORDER BY planted_on DESC, created_at DESC, id LIMIT 1""", (field_id, account.username),
+            ).fetchone()
+            if planting and planting["crop"] == "wheat":
+                planting_date = planting["planted_on"]
+    today = datetime.now(ZoneInfo("Asia/Damascus")).date()
+    if stage is None and planting_date is None:
+        raise HTTPException(422, "Enter the wheat planting date first.")
+    if planting_date is not None and not 0 <= (today - planting_date).days < SEASON_DAYS:
+        raise HTTPException(422, "The planting date is outside the current estimated wheat season.")
+    settings = get_settings(request)
+    if settings.weather_mode != "live":
+        raise HTTPException(503, "Enable live weather in API configuration to calculate field water demand.")
+    if field["irrigation"] == "irrigated" and method is None:
+        raise HTTPException(422, "Select the irrigation method.")
+    if (depletion is None) != (trigger is None):
+        raise HTTPException(422, "Enter both current root-zone depletion and the field's depletion threshold.")
+    if flow_m3_h is not None and (depletion is None or field["irrigation"] != "irrigated"):
+        raise HTTPException(422, "For pump hours, use an irrigated field and enter both soil moisture readings.")
+    try:
+        adapter = weather_for(settings)
+        return budget(field, stage, method if field["irrigation"] == "irrigated" else None,
+                      today, adapter.days, adapter.api_key, depletion, trigger, flow_m3_h, planting_date)
+    except (WeatherUnavailable, httpx.HTTPError, KeyError, TypeError, ValueError) as error:
+        raise HTTPException(503, "Complete forecast water data unavailable.") from error
 
 
 @router.get("/exposure", dependencies=[Depends(admin)])

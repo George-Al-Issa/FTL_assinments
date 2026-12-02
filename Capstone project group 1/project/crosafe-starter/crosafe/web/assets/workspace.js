@@ -19,10 +19,11 @@ let loading = false;
 
 function navigate() {
     const requested = location.hash.slice(1);
-    const active = sections.find(section => section.dataset.view === requested) ?? sections[0];
+    const view = requested.startsWith("field/") ? "field" : requested;
+    const active = sections.find(section => section.dataset.view === view) ?? sections[0];
     for (const section of sections) section.hidden = section !== active;
     for (const item of document.querySelectorAll(".navigation a")) {
-        if (item.hash === "#" + active.dataset.view) item.setAttribute("aria-current", "page");
+        if (item.hash === "#" + (view === "field" ? "fields" : active.dataset.view)) item.setAttribute("aria-current", "page");
         else item.removeAttribute("aria-current");
     }
     document.dispatchEvent(new CustomEvent("crosafe:view", {detail: active.dataset.view}));
