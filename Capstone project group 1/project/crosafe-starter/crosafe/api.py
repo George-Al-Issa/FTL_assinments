@@ -20,6 +20,7 @@ from .dashboards import WEB, router
 from .gaez import GaezCatalog
 from .plantings import PlantingRepository
 from .decisions import assess
+from .model.drought_service import get_national_forecast
 from .providers import WeatherUnavailable
 from .operations import Settings, get_settings, router as operations_router, weather_for
 from .repository import FieldConflict, FieldRepository
@@ -110,3 +111,14 @@ def assessment(field_id: UUID, request: Request) -> Assessment:
         return assess(field, weather_for(get_settings(request)))
     except WeatherUnavailable as error:
         raise HTTPException(503, "Weather provider unavailable") from error
+
+
+@app.get("/v1/admin/drought/forecast", dependencies=[Depends(admin)])
+def national_drought_forecast(force_refresh: bool = False):
+    try:
+        return get_national_forecast(force_refresh=force_refresh)
+    except (FileNotFoundError, ValueError, RuntimeError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail=f"National drought forecast unavailable: {error}"
+        ) from error
