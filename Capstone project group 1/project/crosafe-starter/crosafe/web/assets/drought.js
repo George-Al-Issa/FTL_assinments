@@ -37,17 +37,17 @@ if (mapElement && window.L) {
 
         for (const item of result.predictions) {
             counts[item.drought_class] =
-                (counts[item.drought_class] || 0) + 1;
+                (counts[item.drought_class] ?? 0) + 1;
         }
 
         metrics.replaceChildren();
 
         const summary = [
             ["Locations", result.locations_count],
-            ["No Drought", counts["No Drought"] || 0],
-            ["Moderate", counts["Moderate Drought"] || 0],
-            ["Severe", counts["Severe Drought"] || 0],
-            ["Extreme", counts["Extreme Drought"] || 0],
+            ["No Drought", counts["No Drought"] ?? 0],
+            ["Moderate", counts["Moderate Drought"] ?? 0],
+            ["Severe", counts["Severe Drought"] ?? 0],
+            ["Extreme", counts["Extreme Drought"] ?? 0],
             ["Macro F1", Number(result.macro_f1).toFixed(3)]
         ];
 
@@ -70,7 +70,7 @@ if (mapElement && window.L) {
         markers.clearLayers();
 
         for (const item of result.predictions) {
-            const color = colors[item.drought_class] || "#777777";
+            const color = colors[item.drought_class] ?? "#777777";
 
             const marker = L.circleMarker(
                 [item.latitude, item.longitude],
@@ -90,11 +90,13 @@ if (mapElement && window.L) {
 
             const coordinates = document.createElement("p");
             coordinates.textContent =
-                Latitude: ${item.latitude}, Longitude: ${item.longitude};
+                "Latitude: " + item.latitude +
+                ", Longitude: " + item.longitude;
 
             const dates = document.createElement("p");
             dates.textContent =
-                Input: ${item.input_date} | Forecast: ${item.forecast_date};
+                "Input: " + item.input_date +
+                " | Forecast: " + item.forecast_date;
 
             popup.append(title, coordinates, dates);
             marker.bindPopup(popup);
@@ -111,10 +113,13 @@ if (mapElement && window.L) {
 
     async function loadForecast(forceRefresh = false) {
         if (loading) return;
+
         loading = true;
         loadButton.disabled = true;
         refreshButton.disabled = true;
-        status.textContent = "Loading national drought forecast...";
+
+        status.textContent =
+            "Loading national drought forecast...";
 
         try {
             initializeMap();
@@ -124,7 +129,6 @@ if (mapElement && window.L) {
                 : "/v1/admin/drought/forecast";
 
             const result = await api(endpoint);
-
             if (!result.predictions || !result.predictions.length) {
                 throw new Error("The API returned no drought predictions.");
             }
@@ -133,17 +137,19 @@ if (mapElement && window.L) {
             renderMetrics(result);
 
             status.textContent =
-                Forecast loaded. Input: ${result.input_date}.  +
-                Forecast date: ${result.forecast_date}.  +
-                Locations: ${result.locations_count}.  +
-                Status: ${result.status}.;
+                "Forecast loaded. Input: " + result.input_date +
+                ". Forecast date: " + result.forecast_date +
+                ". Locations: " + result.locations_count +
+                ". Status: " + result.status;
 
             loaded = true;
+
             requestAnimationFrame(() => map.invalidateSize());
 
         } catch (error) {
             status.textContent =
-                Could not load forecast: ${error.message};
+                "Could not load forecast: " + error.message;
+
         } finally {
             loading = false;
             loadButton.disabled = false;
@@ -152,6 +158,7 @@ if (mapElement && window.L) {
     }
 
     loadButton.addEventListener("click", () => loadForecast(false));
+
     refreshButton.addEventListener("click", () => loadForecast(true));
 
     document.addEventListener("crosafe:view", event => {
@@ -160,6 +167,7 @@ if (mapElement && window.L) {
 
             requestAnimationFrame(() => {
                 map.invalidateSize();
+
                 if (!loaded) loadForecast(false);
             });
         }
@@ -175,8 +183,9 @@ if (mapElement && window.L) {
             const dot = document.createElement("span");
 
             dot.style.cssText =
-                display:inline-block;width:12px;height:12px; +
-                border-radius:50%;background:${color};margin-right:8px;
+                "display:inline-block;width:12px;height:12px;" +
+                "border-radius:50%;background:" + color +
+                ";margin-right:8px";
 
             item.append(dot, document.createTextNode(name));
             legend.append(item);
