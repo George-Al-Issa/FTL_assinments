@@ -35,6 +35,13 @@
 <section class="panel">
 <h2 data-ar="تقرير الحقل">Field report</h2>
 <form id="farm-report" class="toolbar">
+<label><span data-ar="قوام التربة">Soil texture</span>
+<select name="soil">
+<option value="" data-ar="غير معروف">Unknown</option>
+<option value="sand" data-ar="رملية">Sandy</option>
+<option value="loam" data-ar="مزيجية">Loamy</option>
+<option value="clay" data-ar="طينية">Clayey</option>
+</select></label>
 <label><span data-ar="الحقل">Field</span><select name="field" required></select></label>
 <label><span data-ar="تاريخ الزراعة">Planting date</span><input name="day" type="date" required></label>
 <button data-ar="اعرض التوصيات">Get recommendations</button>

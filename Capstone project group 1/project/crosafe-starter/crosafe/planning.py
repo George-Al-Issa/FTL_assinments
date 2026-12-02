@@ -154,13 +154,15 @@ def layer_context(request, field, layer_id):
 
 
 @router.get("/fields/{field_id}/recommendations")
-def recommendations(field_id: UUID, day: date, request: Request, account: Account = Depends(customer)):
+def recommendations(field_id: UUID, day: date, request: Request, account: Account = Depends(customer),
+                    crop: Literal["wheat"] | None = None):
     with request.app.state.pool.connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
         field = owned_field(cursor, account.username, field_id)
         limits = targets(cursor, field["region"], day)
     model = request.app.state.yield_model
     options, blocked = [], []
-    for crop, profile in CROPS.items():
+    profiles = CROPS if crop is None else {crop: CROPS[crop]}
+    for crop, profile in profiles.items():
         projected = model.tonnes(crop, field)
         limit = limits.get(crop)
         if limit and (limit["projected"] >= limit["tonnes"] or limit["projected"] + projected > limit["tonnes"]):

@@ -87,7 +87,41 @@ function paragraph(parent, value) {
 function renderReport() {
     if (!latest) return;
     options.replaceChildren();
-    const {data, field, day} = latest;
+    const {data, field, day, soil} = latest;
+    const guide = document.createElement("article");
+    guide.className = "panel";
+    const heading = document.createElement("h3");
+    heading.textContent = tr("Wheat planting guide", "دليل زراعة القمح");
+    guide.append(heading);
+    const soilAdvice = {
+        sand: ["Check root-zone moisture more often on sandy soil and avoid applying more irrigation than the root zone can hold.",
+            "افحص رطوبة منطقة الجذور بوتيرة أعلى في التربة الرملية وتجنب الري بما يتجاوز قدرة التربة على الاحتفاظ بالماء."],
+        loam: ["Check root-zone moisture and confirm the field drains before setting an irrigation schedule.",
+            "افحص رطوبة منطقة الجذور وتأكد من تصريف الحقل قبل تحديد جدول الري."],
+        clay: ["Check drainage and avoid tillage or traffic when clay soil is wet and easily compacted.",
+            "افحص التصريف وتجنب الحراثة أو مرور الآليات عندما تكون التربة الطينية رطبة وقابلة للانضغاط."],
+        "": ["Confirm soil texture and drainage in the field and request a soil test before deciding on fertilizer.",
+            "تحقق من قوام التربة وتصريفها في الحقل واطلب تحليل التربة قبل اتخاذ قرار التسميد."],
+    };
+    paragraph(guide, tr(...soilAdvice[soil]));
+    const savedField = savedFields.find(item => item.id === field);
+    paragraph(guide, savedField?.irrigation === "irrigated"
+        ? tr("Use measured soil moisture, expected rain and crop stage to decide whether supplemental irrigation is needed.",
+            "استخدم رطوبة التربة المقاسة والأمطار المتوقعة ومرحلة نمو القمح لتحديد الحاجة إلى الري التكميلي.")
+        : tr("For rain-fed wheat, check seedbed moisture and local sowing guidance for the chosen variety before planting.",
+            "للزراعة البعلية، تحقق من رطوبة مهد البذور واستشر الإرشاد الزراعي بشأن موعد زراعة الصنف المختار."));
+    paragraph(guide, tr("Use soil-test results and local guidance to match nitrogen to crop needs. Avoid application before heavy rain to reduce nutrient losses.",
+        "استخدم تحليل التربة والإرشاد المحلي لمواءمة الآزوت مع احتياجات المحصول وتجنب إضافته قبل الأمطار الغزيرة للحد من فقد المغذيات."));
+    paragraph(guide, tr("Weather alerts below cover the available short-term forecast. Check local seasonal guidance for planting dates outside that period.",
+        "تغطي التنبيهات أدناه فترة التوقعات القصيرة المتاحة. راجع الإرشاد الموسمي المحلي لمواعيد الزراعة خارج تلك الفترة."));
+    const study = document.createElement("a");
+    study.href = "https://doi.org/10.1016/S1161-0301(99)00036-2";
+    study.textContent = tr("Field study on sowing, irrigation and nitrogen in northern Syria",
+        "دراسة حقلية عن الزراعة والري والآزوت في شمال سوريا");
+    guide.append(study);
+    paragraph(guide, tr("The study evaluated sowing dates, supplemental irrigation and nitrogen together for durum wheat on deep clay soil. Review those decisions together with local extension staff.",
+        "قيّمت الدراسة مواعيد الزراعة والري التكميلي والآزوت معاً للقمح القاسي في تربة طينية عميقة. راجع هذه القرارات مع الإرشاد الزراعي المحلي."));
+    options.append(guide);
     status.textContent = tr("Demo harvest estimates · ", "تقديرات تجريبية للحصاد · ") +
         (data.options.length ? `${data.options.length} ${tr("available", "متاحة")}`
             : tr("No eligible crops", "لا توجد محاصيل متاحة")) +
@@ -152,13 +186,14 @@ report.addEventListener("submit", async event => {
     event.preventDefault();
     invalidate();
     const version = reportVersion;
-    const {field, day} = Object.fromEntries(new FormData(report));
+    const {field, day, soil} = Object.fromEntries(new FormData(report));
     status.textContent = tr("Loading recommendations…", "جارٍ تحميل التوصيات…");
     try {
-        const data = await api(`/v1/planning/fields/${field}/recommendations?day=${day}`);
+        const data = await api(`/v1/planning/fields/${field}/recommendations?day=${day}&crop=wheat`);
         if (version !== reportVersion) return;
-        latest = {data, field, day};
+        latest = {data, field, day, soil};
         renderReport();
+        byId("field-weather").click();
     } catch (error) {
         if (version === reportVersion) status.textContent = error.message;
     }
