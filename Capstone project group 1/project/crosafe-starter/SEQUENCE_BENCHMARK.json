@@ -1,0 +1,39 @@
+{
+  "target": "next-month standardized 3-month rainfall anomaly, not SPEI",
+  "train_years": [
+    2001,
+    2015
+  ],
+  "validation_years": [
+    2016,
+    2019
+  ],
+  "test_years": [
+    2020,
+    2025
+  ],
+  "test_rows": 5832,
+  "best_epoch": 6,
+  "validation_mae": {
+    "lstm": 0.749843955039978,
+    "xgboost": 0.8932642340660095,
+    "persistence": 0.9404414296150208
+  },
+  "test": {
+    "lstm": {
+      "mae": 0.6606587767601013,
+      "rmse": 1.2239916641350423,
+      "r2": 0.47427934408187866
+    },
+    "xgboost": {
+      "mae": 0.8059998750686646,
+      "rmse": 1.3467167772437312,
+      "r2": 0.363569974899292
+    },
+    "persistence": {
+      "mae": 0.9011896848678589,
+      "rmse": 1.5768447063860986,
+      "r2": 0.12747877836227417
+    }
+  }
+}

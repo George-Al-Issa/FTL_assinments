@@ -1,3 +1,5 @@
+> **Latest model update:** See [MODEL_IMPROVEMENT.md](MODEL_IMPROVEMENT.md) for trained model results, API usage and deployment limitations. This supersedes older model activation notes.
+
 # CroSafe
 
 FastAPI and PostGIS power a customer planting dashboard and a Directorate workspace. Docker Compose is the runtime. Colab can be used for experimentation and training.
@@ -132,3 +134,11 @@ Customers can open a saved field and choose a topic under **Field advisor**. The
 CroSafe builds the answer from recorded planting dates, the field's region, area and water supply, available GAEZ soil map context, live Open-Meteo alerts when enabled, the example wheat calendar, and source-linked agronomy guidance. A soil map cannot supply a field soil test. Crop stage, recent farm inputs, pest identification and root-zone moisture still need field observations or measurements. Synthetic weather is excluded from advice.
 
 Add `GEMINI_API_KEY` to the server's `.env` and run `docker compose up -d --build --no-deps api` to enable Gemini. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. The advisor sends the submitted question and limited field context without the account name, field name, field ID or coordinates. Gemini ranks allowed guidance IDs. The server validates selections and returns its own source-linked guidance. Without a key, or if Gemini fails, the page labels the answer as CroSafe guidance.
+
+## Merged research models
+
+Three additional research models are now isolated behind `/v1/models/*`: FireWatch v3, a physics-informed spatial drought LSTM, and the Syria crop-yield XGBoost notebook. See [`MODEL_MERGE.md`](MODEL_MERGE.md) for runtime status, required artifacts, and export commands. The existing CroSafe planning flow is intentionally unchanged where the uploaded model package did not include enough artifacts for valid production inference.
+
+## Drive data model release
+
+See [DRIVE_MODEL_RELEASE.md](DRIVE_MODEL_RELEASE.md) and `DRIVE_MODEL_EVALUATION.json` for the latest training and limitations.

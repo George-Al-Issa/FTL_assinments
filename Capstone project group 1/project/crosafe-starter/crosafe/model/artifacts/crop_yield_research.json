@@ -1,0 +1,130 @@
+{
+  "feature_columns": [
+    "Crop_Barley",
+    "Crop_Cucumbers and gherkins",
+    "Crop_Grapes",
+    "Crop_Maize (corn)",
+    "Crop_Olives",
+    "Crop_Potatoes",
+    "Crop_Tomatoes",
+    "Crop_Watermelons",
+    "Crop_Wheat",
+    "Rainfall",
+    "Temperature_Mean",
+    "Temperature_Max",
+    "Temperature_Min",
+    "Humidity",
+    "Soil_Moisture",
+    "Solar_Radiation"
+  ],
+  "crops": [
+    "Barley",
+    "Cucumbers and gherkins",
+    "Grapes",
+    "Maize (corn)",
+    "Olives",
+    "Potatoes",
+    "Tomatoes",
+    "Watermelons",
+    "Wheat"
+  ],
+  "climate_features": [
+    "Rainfall",
+    "Temperature_Mean",
+    "Temperature_Max",
+    "Temperature_Min",
+    "Humidity",
+    "Soil_Moisture",
+    "Solar_Radiation"
+  ],
+  "metrics": {
+    "mae": 2.2968895206733224,
+    "rmse": 3.7784866294788175,
+    "r2": 0.9451982559940723
+  },
+  "trained_years": [
+    2001,
+    2019
+  ],
+  "test_years": [
+    2020,
+    2023
+  ],
+  "log_target": true,
+  "source": "single-site climate / national yield research estimate",
+  "validated_for_planning": false,
+  "baseline_metrics": {
+    "mae": 2.5852138888888887,
+    "rmse": 4.178072886212015,
+    "r2": 0.9329944735022164
+  },
+  "validation_winner": "median",
+  "crop_medians": {
+    "Barley": 0.6427,
+    "Cucumbers and gherkins": 16.3287,
+    "Grapes": 5.6526000000000005,
+    "Maize (corn)": 3.7333000000000003,
+    "Olives": 1.2275,
+    "Potatoes": 20.526,
+    "Tomatoes": 58.5854,
+    "Watermelons": 20.691599999999998,
+    "Wheat": 2.3385
+  },
+  "linear": {
+    "coef": [
+      -0.48192274861022183,
+      0.2254852363074718,
+      -0.06766385706213648,
+      -0.16623019432043507,
+      -0.3879479163162573,
+      0.28992949394908024,
+      0.5895762084327497,
+      0.288099157030188,
+      -0.2893253794104262,
+      0.010092409791843244,
+      -0.0011580150646326108,
+      -0.025420932963184595,
+      0.004370127270342007,
+      -0.006905123855189306,
+      0.02236694167472425,
+      -0.002705234464696123
+    ],
+    "intercept": 2.1186375799735773,
+    "mean": [
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      0.1111111111111111,
+      583.0952631578948,
+      17.57386509390476,
+      24.010461100539352,
+      12.45512402047112,
+      68.9569052048491,
+      0.6986734115774502,
+      18.452185701734688
+    ],
+    "scale": [
+      0.3142696805273545,
+      0.3142696805273545,
+      0.3142696805273545,
+      0.3142696805273545,
+      0.3142696805273545,
+      0.3142696805273545,
+      0.3142696805273545,
+      0.31426968052735443,
+      0.3142696805273545,
+      184.4995466366822,
+      0.5207625280916125,
+      0.6290421383639991,
+      0.5494339549130256,
+      1.6601734189527375,
+      0.030140675613406085,
+      0.21543143513663854
+    ]
+  }
+}

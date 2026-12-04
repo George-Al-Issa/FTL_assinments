@@ -1,0 +1,8 @@
+model,roc_auc,pr_auc,fire_days_in_top10pct,brier,mean_score,actual_rate
+Climatology (cell x day-of-year fire rate),0.83,0.335,0.446,0.064,0.138,0.065
+"RF placebo (season + location, no weather)",0.796,0.303,0.435,0.057,0.116,0.065
+RF v2-style (orig features),0.848,0.306,0.479,0.055,0.1,0.065
+HGB orig features,0.863,0.384,0.532,0.05,0.086,0.065
+"HGB new features, no location",0.774,0.199,0.316,0.058,0.092,0.065
+HGB new features + location,0.864,0.385,0.54,0.05,0.084,0.065
+HGB new + location + fire history (optional),0.877,0.471,0.557,0.045,0.068,0.065

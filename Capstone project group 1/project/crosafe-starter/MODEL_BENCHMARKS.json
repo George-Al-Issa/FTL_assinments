@@ -1,0 +1,127 @@
+{
+  "yield": {
+    "per_crop_test": {
+      "Barley": {
+        "mae": 0.5338200874302655,
+        "median_mae": 0.5318,
+        "n": 4
+      },
+      "Cucumbers and gherkins": {
+        "mae": 0.956778991816178,
+        "median_mae": 1.019074999999999,
+        "n": 4
+      },
+      "Grapes": {
+        "mae": 0.26602493234901203,
+        "median_mae": 0.4310500000000006,
+        "n": 4
+      },
+      "Maize (corn)": {
+        "mae": 2.034591304144166,
+        "median_mae": 1.9948249999999996,
+        "n": 4
+      },
+      "Olives": {
+        "mae": 0.26501393198441403,
+        "median_mae": 0.237075,
+        "n": 4
+      },
+      "Potatoes": {
+        "mae": 4.5363177875371035,
+        "median_mae": 3.0492500000000016,
+        "n": 4
+      },
+      "Tomatoes": {
+        "mae": 4.272569427816791,
+        "median_mae": 6.367925,
+        "n": 4
+      },
+      "Watermelons": {
+        "mae": 7.271112741702602,
+        "median_mae": 9.040149999999999,
+        "n": 4
+      },
+      "Wheat": {
+        "mae": 0.5357764812793666,
+        "median_mae": 0.5957749999999998,
+        "n": 4
+      }
+    },
+    "rows": 207,
+    "crops": [
+      "Barley",
+      "Cucumbers and gherkins",
+      "Grapes",
+      "Maize (corn)",
+      "Olives",
+      "Potatoes",
+      "Tomatoes",
+      "Watermelons",
+      "Wheat"
+    ],
+    "validation": {
+      "ridge": {
+        "mae": 4.408025392796108,
+        "rmse": 8.414466695474395,
+        "r2": 0.8340693832157902
+      },
+      "xgboost": {
+        "mae": 4.7970793016645645,
+        "rmse": 8.355614936147843,
+        "r2": 0.8363823423665546
+      },
+      "median": {
+        "mae": 3.1142861111111118,
+        "rmse": 5.466168910697673,
+        "r2": 0.9299772066976898
+      }
+    },
+    "selected_candidate": "ridge",
+    "validation_winner": "median",
+    "test": {
+      "mae": 2.2968895206733224,
+      "rmse": 3.7784866294788175,
+      "r2": 0.9451982559940723
+    },
+    "test_median": {
+      "mae": 2.5852138888888887,
+      "rmse": 4.178072886212015,
+      "r2": 0.9329944735022164
+    },
+    "regional_ridge_test": {
+      "mae": 2.3308708809021437,
+      "rmse": 3.941148142584427,
+      "r2": 0.9403384002281254
+    },
+    "regional_test_years": [
+      2020,
+      2024
+    ],
+    "regional_sites": 81,
+    "warning": "Different test year coverage; national targets, no field validation."
+  },
+  "drought": {
+    "xgboost": {
+      "mae": 0.794558727929869,
+      "rmse": 1.335914943320578,
+      "r2": 0.3737385219625037
+    },
+    "persistence": {
+      "mae": 0.9011897046239742,
+      "rmse": 1.5768447134619048,
+      "r2": 0.12747890476042967
+    },
+    "climatology": {
+      "mae": 1.1480608424865448,
+      "rmse": 1.7291841627629658,
+      "r2": -0.04925387439184781
+    },
+    "train_rows": 19197,
+    "test_rows": 5832,
+    "target": "next-month standardized 3-month rainfall anomaly (not SPI or SPEI)",
+    "test_years": [
+      2020,
+      2025
+    ]
+  }
+}

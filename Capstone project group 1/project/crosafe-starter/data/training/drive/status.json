@@ -1,0 +1,20 @@
+{
+  "drought": {
+    "status": "failed_or_incomplete",
+    "error": ""
+  },
+  "fires": {
+    "status": "failed_or_incomplete",
+    "error": "(\"Could not convert 'n' with type str: tried to convert to int64\", 'Conversion failed for column confidence with type object')"
+  },
+  "faostat": {
+    "status": "completed",
+    "details": {
+      "rows": 19408,
+      "years": [
+        1961,
+        2024
+      ]
+    }
+  }
+}

@@ -15,6 +15,7 @@ from psycopg_pool import ConnectionPool, PoolTimeout
 from .contracts import Assessment, FieldRecord
 from .agronomy import DemoYieldModel
 from .planning import router as planning_router
+from .model_api import router as model_router
 from .accounts import admin, load_accounts, router as session_router
 from .dashboards import WEB, router
 from .gaez import GaezCatalog
@@ -47,6 +48,7 @@ app.include_router(router)
 app.include_router(session_router)
 app.include_router(operations_router)
 app.include_router(planning_router)
+app.include_router(model_router)
 app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
 
